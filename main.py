@@ -1,9 +1,10 @@
 """Funniest One-Line Excuse for Hitting Snooze.
 
-Drafts eight original one-sentence pleas to an alarm, scores each in-program
+Drafts ten original one-sentence pleas to an alarm, scores each in-program
 (specifics found by regex markers + hand-scored contrast 0-5 + economy
 bonus), validates the gate (UTF-8 text, 1-200 characters, single line,
-one sentence), and writes the winner to /output/entry.txt.
+one sentence), re-checks the winner carries at least 3 specifics, and
+writes the winner to /output/entry.txt.
 
 Deterministic, standard library only, no network.
 """
@@ -55,6 +56,16 @@ CANDIDATES = [
         "Please, 6:47, five more — my pillow and I are in a committed relationship.",
         4,
         "Committed-relationship turn is funny, but the line runs long and soft.",
+    ),
+    (
+        "Please, 6:15, my socks are still dreaming — five more, I'll make coffee.",
+        4,
+        "Dreaming socks give the plea a concrete alibi; the coffee bribe is warm but expected.",
+    ),
+    (
+        "Please, 6:40 is 6:35 in blanket time — five more, I'll skip the kettle.",
+        4,
+        "Blanket-time reframe mirrors the winner's move; skipping the kettle is a thinner bribe than flossing.",
     ),
 ]
 
@@ -110,6 +121,24 @@ def validate(text):
         raise ValueError("entry must end its single sentence")
 
 
+def validate_winner(text, specifics):
+    """Winner gate: the shipped line must clear the benchmark, not just the gate.
+
+    Fails loudly with the offending numbers so a weak re-pick can never
+    ship silently: length must sit inside 1-200 characters and the line
+    must carry at least 3 concrete specifics.
+    """
+    validate(text)
+    if not (1 <= len(text) <= 200):
+        raise ValueError(
+            f"winner length {len(text)} outside 1-200 characters: {text!r}"
+        )
+    if len(specifics) < 3:
+        raise ValueError(
+            f"winner has only {len(specifics)} specifics {specifics}, need >= 3: {text!r}"
+        )
+
+
 def main():
     scored = []
     for text, contrast, reason in CANDIDATES:
@@ -121,9 +150,14 @@ def main():
 
     # Highest total wins; ties break to the shorter line, then draft order.
     scored_sorted = sorted(scored, key=lambda row: (-row[0], len(row[1])))
+
+    print("top 3:")
+    for rank, (total, text, contrast, reason, specifics, bonus) in enumerate(scored_sorted[:3], start=1):
+        print(f"  #{rank} score={total} contrast={contrast} specifics={len(specifics)} economy={bonus} :: {text}")
+
     winner_total, winner, winner_contrast, winner_reason, winner_specifics, winner_bonus = scored_sorted[0]
 
-    validate(winner)
+    validate_winner(winner, winner_specifics)
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8", newline="") as handle:
         handle.write(winner)

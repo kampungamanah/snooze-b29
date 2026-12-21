@@ -12,7 +12,7 @@ Shipped line:
 
 ## Mechanism
 
-`main.py` drafts eight original candidate pleas, then scores each one
+`main.py` drafts ten original candidate pleas, then scores each one
 in-program and ships the winner:
 
 - **Specifics** — regex markers count concrete details: clock times
@@ -26,9 +26,12 @@ in-program and ships the winner:
 - **Economy bonus** — `max(0, (80 − length) × 0.05)`, rewarding short,
   dense lines.
 
-The highest total wins (ties break to the shorter line). The winner is
-validated against the gate — UTF-8 text of 1–200 characters, not only
-whitespace, a single line, one sentence — and written to
+The highest total wins (ties break to the shorter line). The program
+prints the top 3 scores so the re-pick is auditable, then re-checks the
+winner against the benchmark as well as the gate — length inside 1–200
+characters and at least 3 concrete specifics, failing loudly with the
+offending numbers otherwise — alongside the gate itself: UTF-8 text, not
+only whitespace, a single line, one sentence. The winner is written to
 `/output/entry.txt`. The program is deterministic, standard library only,
 with no network access.
 
@@ -60,5 +63,5 @@ python3 main.py
 cat /output/entry.txt
 ```
 
-The program prints the full scoring table for all eight candidates, then
-the winner, its character count, and its specifics.
+The program prints the full scoring table for all ten candidates, the
+top 3 scores, then the winner, its character count, and its specifics.
